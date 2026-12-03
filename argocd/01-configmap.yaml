@@ -51,4 +51,4 @@ data:
   SMTP_HOST: "smtp.gmail.com"
   SMTP_PORT: "587"
   SMTP_SECURE: "false"
-  FRONTEND_URL: "http://172.16.0.2:30090"
+  FRONTEND_URL: "http://172.16.0.2:30090,https://6b10b7d0131d3539c7057fb9-f5170e.node-ap-c7ae.iximiuz.com"
