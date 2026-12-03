@@ -1,0 +1,30 @@
+# Lets traffic arriving via the frontend NodePort reach the frontend pod.
+# 11-networkpolicy.yaml's default-deny-ingress blocks everything, and the
+# existing allow-ingress-to-frontend rule only admits ingress-nginx pods,
+# which no longer exist once the Ingress is removed.
+#
+# With the default externalTrafficPolicy (Cluster), kube-proxy SNATs the
+# client, so the pod sees the node's IP rather than the browser's. Access
+# control therefore has to come from the cloud firewall / security group
+# (open only the NodePort to the sources you trust); tighten this cidr to
+# your node subnet if you want a second layer.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-nodeport-to-frontend
+  namespace: tfgen
+  labels:
+    app.kubernetes.io/part-of: tfgen
+spec:
+  podSelector:
+    matchLabels:
+      app: tfgen-frontend
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - protocol: TCP
+          port: 8080

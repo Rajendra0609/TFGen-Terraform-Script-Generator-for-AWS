@@ -12,10 +12,9 @@ data:
   NODE_ENV: "production"
   JWT_ACCESS_EXPIRY: "1h"
   JWT_REFRESH_EXPIRY: "7d"
-  # Allow browser requests from the frontend ingress host used in this
-  # deployment. This matches the host routed by 08-ingress.yaml, including
-  # both HTTPS and plain HTTP access through the ingress.
-  CORS_ORIGIN: "http://tfgen.example.com,https://tfgen.example.com,http://192.168.194.78:8080,http://tfgen-frontend:80"
+  # Browser origins allowed to call the backend. The frontend is served
+  # through the NodePort (node 192.168.194.78, port 30090).
+  CORS_ORIGIN: "http://172.16.0.2:30090,http://172.16.0.2:8080,http://tfgen-frontend:80"
   RATE_LIMIT_WINDOW_MS: "900000"
   RATE_LIMIT_MAX: "200"
   RATE_LIMIT_TRUSTED_IPS: "*"
@@ -52,5 +51,4 @@ data:
   SMTP_HOST: "smtp.gmail.com"
   SMTP_PORT: "587"
   SMTP_SECURE: "false"
-  FRONTEND_URL: "https://tfgen.example.com"
-  
+  FRONTEND_URL: "http://172.16.0.2:30090"

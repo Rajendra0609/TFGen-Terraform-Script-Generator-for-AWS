@@ -8,12 +8,17 @@ metadata:
     app.kubernetes.io/component: frontend
     app.kubernetes.io/part-of: tfgen
 spec:
-  type: ClusterIP
+  # Exposed via NodePort instead of an Ingress. Reach the app at
+  # http://<any-node-ip>:30090. 30080 is already used by Argo CD's server,
+  # so this uses 30090. NodePorts must be unique cluster-wide
+  # (range 30000-32767).
+  type: NodePort
   selector:
     app: tfgen-frontend
   ports:
     - name: http
       port: 80
+      nodePort: 30090
       # FIXED: nginx in this image runs as a non-root user and therefore
       # can't bind port 80 (privileged) — it listens on 8080 (see
       # frontend/Dockerfile `EXPOSE 8080` + nginx.conf `listen 8080`). This
