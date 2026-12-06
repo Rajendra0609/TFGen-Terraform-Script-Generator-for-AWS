@@ -14,7 +14,7 @@ data:
   JWT_REFRESH_EXPIRY: "7d"
   # Browser origins allowed to call the backend. The frontend is served
   # through the NodePort (node 192.168.194.78, port 30090).
-  CORS_ORIGIN: "http://172.16.0.2:30090,http://172.16.0.2:8080,http://tfgen-frontend:80,https://6b10b7d0131d3539c7057fb9-f5170e.node-ap-c7ae.iximiuz.com"
+  CORS_ORIGIN: "http://172.16.0.2:30090,http://172.16.0.2:8080,http://tfgen-frontend:80,https://6b10b7d0131d3539c7057fb9-94e717.node-ap-c7ae.iximiuz.com"
   RATE_LIMIT_WINDOW_MS: "900000"
   RATE_LIMIT_MAX: "200"
   RATE_LIMIT_TRUSTED_IPS: "*"
@@ -51,4 +51,4 @@ data:
   SMTP_HOST: "smtp.gmail.com"
   SMTP_PORT: "587"
   SMTP_SECURE: "false"
-  FRONTEND_URL: "http://172.16.0.2:30090,https://6b10b7d0131d3539c7057fb9-f5170e.node-ap-c7ae.iximiuz.com"
+  FRONTEND_URL: "http://172.16.0.2:30090,https://6b10b7d0131d3539c7057fb9-94e717.node-ap-c7ae.iximiuz.com"
