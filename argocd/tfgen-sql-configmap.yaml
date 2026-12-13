@@ -450,7 +450,7 @@ data:
     Script\",\"type\":\"text\",\"default\":\"#!/bin/bash\\\\nset -euo pipefail\\\\nif
     command -v dnf >/dev/null 2>&1; then dnf install -y nginx; elif command -v yum
     >/dev/null 2>&1; then yum install -y nginx; else apt-get update -y && apt-get
-    install -y nginx; fi\\\\nmkdir -p /usr/share/nginx/html\\\\nprintf \\\\\"ok\\\\\\\\n\\\\\"
+    install -y nginx; fi\\\\nmkdir -p /usr/share/nginx/html\\\\nprintf \\\"ok\\\\n\\\"
     >/usr/share/nginx/html/health\\\\nsystemctl enable --now nginx || service nginx
     start\"},{\"id\":\"volume_size\",\"label\":\"Root Volume Size (GB)\",\"type\":\"number\",\"default\":\"20\"},{\"id\":\"volume_type\",\"label\":\"Volume
     Type\",\"type\":\"select\",\"options\":[\"gp3\",\"gp2\",\"io1\",\"io2\"],\"default\":\"gp3\"}]',\r\n
@@ -476,7 +476,7 @@ data:
     script\",\"type\":\"text\",\"default\":\"#!/bin/bash\\\\nset -euo pipefail\\\\nif
     command -v dnf >/dev/null 2>&1; then dnf install -y nginx; elif command -v yum
     >/dev/null 2>&1; then yum install -y nginx; else apt-get update -y && apt-get
-    install -y nginx; fi\\\\nmkdir -p /usr/share/nginx/html\\\\nprintf \\\\\"ok\\\\\\\\n\\\\\"
+    install -y nginx; fi\\\\nmkdir -p /usr/share/nginx/html\\\\nprintf \\\"ok\\\\n\\\"
     >/usr/share/nginx/html/health\\\\nsystemctl enable --now nginx || service nginx
     start\"},{\"id\":\"volume_size\",\"label\":\"Root Volume Size (GB)\",\"type\":\"number\",\"default\":\"20\"},{\"id\":\"ebs_optimized\",\"label\":\"EBS
     Optimized\",\"type\":\"select\",\"options\":[\"true\",\"false\"],\"default\":\"true\"}]',\r\n
