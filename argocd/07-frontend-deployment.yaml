@@ -62,7 +62,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: frontend
-          image: daggu1997/tfgen_frontend:v0.0.4
+          image: daggu1997/tfgen_frontend:v0.0.4_dev
           imagePullPolicy: IfNotPresent
           securityContext:
             runAsUser: 0
