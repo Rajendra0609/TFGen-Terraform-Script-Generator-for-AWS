@@ -930,10 +930,7 @@ spec:
               echo "==> Applying schema.sql..."
               psql "$DATABASE_URL" -f /sql/schema.sql
               echo "==> Applying seed.sql..."
-              psql "$DATABASE_URL" -f /sql/seed.sql
-              echo "==> applying 010_fix_template_validation.sql..."
-              psql "$DATABASE_URL" -f/sql/010_fix_template_validation.sql
-              
+              psql "$DATABASE_URL" -f /sql/seed.sql              
               echo "==> Database initialisation complete."
           env:
             - name: DATABASE_URL
@@ -948,9 +945,6 @@ spec:
             - name: seed-sql
               mountPath: /sql/seed.sql
               subPath: seed.sql
-            - name: fix-template-validation-sql
-              mountPath: /sql/010_fix_template_validation.sql
-              subPath: 010_fix_template_validation.sql
           resources:
             requests:
               cpu: "100m"
