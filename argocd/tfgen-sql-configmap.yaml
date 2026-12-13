@@ -543,7 +543,7 @@ data:
     \ ('route53_zone', '{\"dnssec\":true,\"query_logging\":true}'::jsonb),\r\n  ('vpc',
     '{\"dns_hostnames\":true,\"dns_support\":true,\"flow_logs\":true}'::jsonb),\r\n
     \ ('subnet', '{\"public_ip\":\"false\"}'::jsonb),\r\n  ('security_group', '{\"open_ingress_sensitive_ports\":false,\"egress\":\"least_privilege\"}'::jsonb),\r\n
-    \ ('efs', '{\"encrypted\":true,\"transition_to_ia\":true}'::jsonb),\r\n  ('fsx',
+    \ ('fsx',
     '{\"encrypted\":true,\"copy_tags\":true}'::jsonb),\r\n  ('db_subnet_group', '{\"private_subnets\":true,\"two_az\":true}'::jsonb),\r\n
     \ ('api_gateway', '{\"tls\":true,\"logging\":true,\"throttling\":true,\"access_logs\":true}'::jsonb),\r\n
     \ ('api_gateway_v2', '{\"tls\":true,\"logging\":true,\"throttling\":true}'::jsonb),\r\n
