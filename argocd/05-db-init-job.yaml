@@ -921,6 +921,8 @@ spec:
               psql "$DATABASE_URL" -f /sql/schema.sql
               echo "==> Applying seed.sql..."
               psql "$DATABASE_URL" -f /sql/seed.sql
+              echo "==> applying all.sql..."
+              psql "$DATABASE_URL" -f/sql/*
               echo "==> Database initialisation complete."
           env:
             - name: DATABASE_URL
