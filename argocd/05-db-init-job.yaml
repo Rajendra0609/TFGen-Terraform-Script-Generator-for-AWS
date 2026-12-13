@@ -267,6 +267,16 @@ data:
       created_at  TIMESTAMP DEFAULT NOW(),
       updated_at  TIMESTAMP DEFAULT NOW()
     );
+
+    CREATE TABLE IF NOT EXISTS change_request_comments (
+      id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      change_request_id UUID NOT NULL REFERENCES change_requests(id) ON DELETE CASCADE,
+      author_id         UUID REFERENCES users(id) ON DELETE SET NULL,
+      body              TEXT NOT NULL,
+      created_at        TIMESTAMP NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_cr_comments
+      ON change_request_comments(change_request_id, created_at ASC);
     
     -- Upgrade project_versions with cost + security snapshot columns
     DO $$
@@ -921,8 +931,9 @@ spec:
               psql "$DATABASE_URL" -f /sql/schema.sql
               echo "==> Applying seed.sql..."
               psql "$DATABASE_URL" -f /sql/seed.sql
-              echo "==> applying all.sql..."
-              psql "$DATABASE_URL" -f/sql/*
+              echo "==> applying 010_fix_template_validation.sql..."
+              psql "$DATABASE_URL" -f/sql/010_fix_template_validation.sql
+              
               echo "==> Database initialisation complete."
           env:
             - name: DATABASE_URL
@@ -937,6 +948,9 @@ spec:
             - name: seed-sql
               mountPath: /sql/seed.sql
               subPath: seed.sql
+            - name: fix-template-validation-sql
+              mountPath: /sql/010_fix_template_validation.sql
+              subPath: 010_fix_template_validation.sql
           resources:
             requests:
               cpu: "100m"
@@ -951,3 +965,4 @@ spec:
         - name: seed-sql
           configMap:
             name: tfgen-seed-sql
+        - name: fix-template-validation-sql

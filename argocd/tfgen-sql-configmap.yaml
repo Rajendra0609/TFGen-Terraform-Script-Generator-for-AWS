@@ -578,6 +578,23 @@ data:
     \ role='admin',\r\n  email_verified=true,\r\n  must_change_password=\r\n    CASE\r\n
     \     WHEN users.password_hash =\r\n        '$2b$12$Sx3oeciX4g9gmaOAlJ0.xOxy6w3uH5BWAynJx8EYuKBz9xeuq/ciq'\r\n
     \     THEN true\r\n      ELSE users.must_change_password\r\n    END,\r\n  auth_session_version=COALESCE(users.auth_session_version,0)+1;\r\n"
+  021_ensure_change_request_comments.sql: |
+    -- Ensure the comments table exists even when migration 011 was skipped or
+    -- previously marked as applied without creating all of its objects.
+    CREATE TABLE IF NOT EXISTS change_request_comments (
+      id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      change_request_id UUID NOT NULL REFERENCES change_requests(id) ON DELETE CASCADE,
+      author_id         UUID REFERENCES users(id) ON DELETE SET NULL,
+      body              TEXT NOT NULL,
+      created_at        TIMESTAMP NOT NULL DEFAULT NOW()
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_cr_comments
+      ON change_request_comments(change_request_id, created_at ASC);
+
+    INSERT INTO schema_migrations (version, filename)
+    VALUES ('021', '021_ensure_change_request_comments.sql')
+    ON CONFLICT (version) DO NOTHING;
   fix_project_versions_owner.sql: |
     -- ─────────────────────────────────────────────────────────────────────────────
     -- One-time admin fix: make tfgen the owner of public.project_versions
@@ -751,6 +768,17 @@ data:
     );
     CREATE INDEX IF NOT EXISTS idx_project_members_project ON project_members(project_id);
     CREATE INDEX IF NOT EXISTS idx_project_members_user    ON project_members(user_id);
+
+    -- Ensure the change-request discussion table exists on upgraded databases.
+    CREATE TABLE IF NOT EXISTS change_request_comments (
+      id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      change_request_id UUID NOT NULL REFERENCES change_requests(id) ON DELETE CASCADE,
+      author_id         UUID REFERENCES users(id) ON DELETE SET NULL,
+      body              TEXT NOT NULL,
+      created_at        TIMESTAMP NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_cr_comments
+      ON change_request_comments(change_request_id, created_at ASC);
 
     CREATE TABLE IF NOT EXISTS user_aws_credentials (
       id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -5267,6 +5295,16 @@ data:
       created_at  TIMESTAMP DEFAULT NOW(),
       updated_at  TIMESTAMP DEFAULT NOW()
     );
+
+    CREATE TABLE IF NOT EXISTS change_request_comments (
+      id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      change_request_id UUID NOT NULL REFERENCES change_requests(id) ON DELETE CASCADE,
+      author_id         UUID REFERENCES users(id) ON DELETE SET NULL,
+      body              TEXT NOT NULL,
+      created_at        TIMESTAMP NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_cr_comments
+      ON change_request_comments(change_request_id, created_at ASC);
 
     -- Upgrade project_versions with cost + security snapshot columns
     DO $$
