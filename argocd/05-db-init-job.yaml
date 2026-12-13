@@ -277,6 +277,25 @@ data:
     );
     CREATE INDEX IF NOT EXISTS idx_cr_comments
       ON change_request_comments(change_request_id, created_at ASC);
+
+    CREATE TABLE IF NOT EXISTS github_connections (
+      user_id          UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      encrypted_token  TEXT NOT NULL,
+      login            VARCHAR(255) NOT NULL,
+      scopes           TEXT,
+      created_at       TIMESTAMP NOT NULL DEFAULT NOW(),
+      updated_at       TIMESTAMP NOT NULL DEFAULT NOW()
+    );
+
+    CREATE TABLE IF NOT EXISTS github_project_connections (
+      project_id       UUID PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+      encrypted_token  TEXT NOT NULL,
+      login            VARCHAR(255) NOT NULL,
+      scopes           TEXT,
+      created_by       UUID REFERENCES users(id) ON DELETE SET NULL,
+      created_at       TIMESTAMP NOT NULL DEFAULT NOW(),
+      updated_at       TIMESTAMP NOT NULL DEFAULT NOW()
+    );
     
     -- Upgrade project_versions with cost + security snapshot columns
     DO $$
@@ -846,16 +865,9 @@ data:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  # ⚠️ Jobs are immutable once created — if you change schema.sql/seed.sql
-  # (i.e. this file's two ConfigMaps) and re-`kubectl apply` on a cluster
-  # where this Job already ran to completion, apply will just no-op (the
-  # Job spec "changed" but Kubernetes won't recreate a Job in place). Before
-  # re-running after a schema/seed change:
-  #   kubectl delete job/tfgen-db-init -n tfgen --ignore-not-found
-  #   kubectl apply -f 05-db-init-job.yaml -n tfgen
-  # (schema.sql/seed.sql are themselves idempotent — CREATE TABLE IF NOT
-  # EXISTS / ON CONFLICT DO UPDATE — so re-running after delete is safe.)
-  name: tfgen-db-init
+  # Jobs are immutable; bump this versioned name when changing the Job spec.
+  # Apply tfgen-sql-configmap.yaml before this Job so migration files are mounted.
+  name: tfgen-db-init-v021
   namespace: tfgen
   labels:
     app.kubernetes.io/name: tfgen-db-init
@@ -926,11 +938,36 @@ spec:
             - sh
             - -c
             - |
-              set -e
+              set -eu
               echo "==> Applying schema.sql..."
-              psql "$DATABASE_URL" -f /sql/schema.sql
+              psql -v ON_ERROR_STOP=1 "$DATABASE_URL" -f /sql/schema.sql
               echo "==> Applying seed.sql..."
-              psql "$DATABASE_URL" -f /sql/seed.sql              
+              psql -v ON_ERROR_STOP=1 "$DATABASE_URL" -f /sql/seed.sql
+              for migration in \
+                /migrations/fix_project_versions_owner.sql \
+                /migrations/migrate.sql \
+                /migrations/migrate_v5_columns.sql \
+                /migrations/migrate_v6.sql \
+                /migrations/migrate_v7.sql \
+                /migrations/migrate_v8_more_services.sql \
+                /migrations/migrate_v9_missing_services.sql; do
+                echo "==> Applying $migration..."
+                psql -v ON_ERROR_STOP=1 "$DATABASE_URL" -f "$migration"
+              done
+              for migration in /migrations/0*.sql; do
+                filename=${migration##*/}
+                version=${filename%%_*}
+                applied=$(psql -v ON_ERROR_STOP=1 "$DATABASE_URL" -Atq \
+                  -c "SELECT 1 FROM schema_migrations WHERE version = '$version' LIMIT 1")
+                if [ "$applied" = "1" ]; then
+                  echo "==> Skipping already-applied migration $filename"
+                  continue
+                fi
+                echo "==> Applying migration $filename..."
+                psql -v ON_ERROR_STOP=1 --single-transaction "$DATABASE_URL" -f "$migration"
+                psql -v ON_ERROR_STOP=1 "$DATABASE_URL" \
+                  -c "INSERT INTO schema_migrations (version, filename) VALUES ('$version', '$filename') ON CONFLICT (version) DO NOTHING"
+              done
               echo "==> Database initialisation complete."
           env:
             - name: DATABASE_URL
@@ -945,6 +982,9 @@ spec:
             - name: seed-sql
               mountPath: /sql/seed.sql
               subPath: seed.sql
+            - name: migration-sql
+              mountPath: /migrations
+              readOnly: true
           resources:
             requests:
               cpu: "100m"
@@ -959,4 +999,6 @@ spec:
         - name: seed-sql
           configMap:
             name: tfgen-seed-sql
-        - name: fix-template-validation-sql
+        - name: migration-sql
+          configMap:
+            name: tfgen-sql-files

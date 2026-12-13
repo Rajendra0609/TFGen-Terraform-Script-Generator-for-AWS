@@ -1,4 +1,8 @@
 apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tfgen-sql-files
+  namespace: tfgen
 data:
   010_fix_template_validation.sql: |
     -- =============================================================================
@@ -179,7 +183,7 @@ data:
       ALTER TABLE users
         ADD CONSTRAINT uq_oauth_provider_subject
         UNIQUE (oauth_provider, oauth_subject);
-    EXCEPTION WHEN duplicate_table OR duplicate_object OR others THEN
+    EXCEPTION WHEN duplicate_table OR duplicate_object THEN
       NULL;  -- already exists or not applicable
     END
     $$;
@@ -264,7 +268,7 @@ data:
       ALTER TABLE users
         ADD CONSTRAINT uq_oauth_provider_subject
         UNIQUE (oauth_provider, oauth_subject);
-    EXCEPTION WHEN duplicate_table OR duplicate_object OR others THEN
+    EXCEPTION WHEN duplicate_table OR duplicate_object THEN
       NULL; -- already exists
     END
     $$;
@@ -5306,6 +5310,25 @@ data:
     CREATE INDEX IF NOT EXISTS idx_cr_comments
       ON change_request_comments(change_request_id, created_at ASC);
 
+    CREATE TABLE IF NOT EXISTS github_connections (
+      user_id          UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      encrypted_token  TEXT NOT NULL,
+      login            VARCHAR(255) NOT NULL,
+      scopes           TEXT,
+      created_at       TIMESTAMP NOT NULL DEFAULT NOW(),
+      updated_at       TIMESTAMP NOT NULL DEFAULT NOW()
+    );
+
+    CREATE TABLE IF NOT EXISTS github_project_connections (
+      project_id       UUID PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+      encrypted_token  TEXT NOT NULL,
+      login            VARCHAR(255) NOT NULL,
+      scopes           TEXT,
+      created_by       UUID REFERENCES users(id) ON DELETE SET NULL,
+      created_at       TIMESTAMP NOT NULL DEFAULT NOW(),
+      updated_at       TIMESTAMP NOT NULL DEFAULT NOW()
+    );
+
     -- Upgrade project_versions with cost + security snapshot columns
     DO $$
     BEGIN
@@ -5960,8 +5983,3 @@ data:
     ) ON CONFLICT (service_type) DO UPDATE SET
       label=EXCLUDED.label, schema_def=EXCLUDED.schema_def,
       template_body=EXCLUDED.template_body, module_body=EXCLUDED.module_body;
-
-kind: ConfigMap
-metadata:
-  name: tfgen-sql-files
-  namespace: tfgen

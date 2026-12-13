@@ -86,7 +86,7 @@ spec:
       containers:
         - name: postgres
           image: daggu1997/tfgen_postgres:v0.0.4_dev
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: Always
           securityContext:
             runAsUser: 0
             runAsGroup: 0
